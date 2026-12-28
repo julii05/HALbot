@@ -1,0 +1,37 @@
+# Builds de CMake / Ninja / extensiones STM32
+Drivers/
+build/
+Build/
+out/
+CMakeUserPresets.json
+
+# Artefactos compilados (por si alguien compila fuera de build/)
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.d
+*.su
+*.cyclo
+*.lst
+
+# Metadata local de VS Code (solo compartimos lo útil)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Restos por si el proyecto venía de STM32CubeIDE / Eclipse
+.cproject
+.project
+.settings/
+.mxproject
+Debug/
+Release/
+*.launch
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
