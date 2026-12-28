@@ -1,70 +1,36 @@
-# https://github.com/github/gitignore/blob/master/C.gitignore
+# Builds de CMake / Ninja / extensiones STM32
+build/
+Build/
+out/
+CMakeUserPresets.json
 
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
+# Artefactos compilados (por si alguien compila fuera de build/)
 *.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
+*.bin
 *.hex
-
-# Debug files
-*.dSYM/
+*.map
+*.o
+*.d
 *.su
-*.idb
-*.pdb
+*.cyclo
+*.lst
 
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
+# Metadata local de VS Code (solo compartimos lo útil)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 
-# cscope with Vim
-cscope.*
-
-#ctags with Vim
-tags
-types_c.taghl
-
-#CtrlP
-ctrlp.root
-
-#html
-*.html
+# Restos por si el proyecto venía de STM32CubeIDE / Eclipse
+.cproject
+.project
+.settings/
+.mxproject
 Debug/
 Release/
+*.launch
 
+# Sistema operativo
+.DS_Store
+Thumbs.db
