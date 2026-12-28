@@ -34,4 +34,8 @@ Release/
 
 # Sistema operativo
 .DS_Store
+<<<<<<< HEAD
 Thumbs.db
+=======
+Thumbs.db
+>>>>>>> 44467df1dc336c86ed408a1825953a3d9e751cf2
