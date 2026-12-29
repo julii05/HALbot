@@ -2,17 +2,15 @@
 
 static void fsm_salidas(PINBALL *fsm) { //para gestionar que hace cada salida
     switch (fsm->estado_actual) {
-        case ESTADO_ESPERA:
+        case ESPERA:
             fsm->vidas = MAX_VIDAS;
             fsm->flag_sinVidas = false;
             break;
-        case ESTADO_JUGANDO:
+        case JUGANDO:
             break;
-        case ESTADO_BOLA_PERDIDA:
-            fsm->vidas -= 1;
-            if (fsm->vidas == 0) flag_sinVidas = true;
+        case BOLA_PERDIDA:
             break;
-        case ESTADO_GAME_OVER:
+        case GAME_OVER:
             break;
     }
 }
