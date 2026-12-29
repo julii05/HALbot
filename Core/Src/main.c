@@ -12,7 +12,6 @@
   * This software is licensed under terms that can be found in the LICENSE file
   * in the root directory of this software component.
   * If no LICENSE file comes with this software, it is provided AS-IS.
-
   *
   ******************************************************************************
   */
@@ -29,25 +28,12 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-typedef enum { E_REPOSO, E_ESPERA, E_MIDIENDO, E_RESULTADO, E_FALLO } estado_t;
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define LED_VERDE GPIO_PIN_12
-#define LED_NARANJA GPIO_PIN_13
-#define LED_ROJO GPIO_PIN_14
-#define LED_AZUL GPIO_PIN_15
-#define LEDS_TODOS (LED_VERDE | LED_NARANJA | LED_ROJO | LED_AZUL)
-#define T_MIN_MS 2000U /* espera aleatoria: 2..4 s */
-#define T_MAX_MS 4000U
-#define T_RESULTADO_MS 5000U /* tiempo mostrando el resultado */
-#define T_PARPADEO_MS 150U /* periodo de conmutación en FALLO */
-#define N_PARPADEOS 6U /* conmutaciones en FALLO */
-#define T_ESTABLE_MS 30U /* botón suelto y estable */
-#define UMBRAL_RAPIDO_MS 250U /* < 250 ms -> verde */
-#define UMBRAL_MEDIO_MS 400U /* < 400 ms -> naranja; si no, rojo */
-#define T_DEBOUNCE_MS 50U   /* umbral antirrebotes */
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -58,14 +44,7 @@ typedef enum { E_REPOSO, E_ESPERA, E_MIDIENDO, E_RESULTADO, E_FALLO } estado_t;
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-volatile uint8_t  flag_boton = 0;   /* la activa la ISR, la borra el main     */
-volatile uint32_t cont_irq   = 0;   /* todos los flancos (con rebotes)        */
-volatile uint32_t cont_ok    = 0;   /* pulsaciones válidas                    */
-volatile uint32_t t_ultimo   = 0;   /* instante del último flanco aceptado    */
 
-estado_t estado = E_REPOSO;
-uint32_t contador = 0; /* vueltas del bucle en MIDIENDO */
-uint32_t tiempo_ms = 0; /* tiempo de reacción */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -76,33 +55,19 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+// Cambia la frecuencia del altavoz (en Hz). Si freq == 0, silencia el altavoz.
+void Altavoz_SetTono(uint32_t freq)
 {
-  if (GPIO_Pin == GPIO_PIN_0)
-  {
-    cont_irq++;
-    uint32_t ahora = HAL_GetTick();
-
-    if ((ahora - t_ultimo) >= T_DEBOUNCE_MS &&
-        HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
-    {
-      flag_boton = 1;
-      cont_ok++;
+    if (freq == 0) {
+        __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 0); // Duty cycle 0% = silencio
+        return;
     }
-    t_ultimo = ahora;
-  }
-}
 
-static void mostrar_resultado(uint32_t ms)
-{
-  HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
-
-  if (ms < UMBRAL_RAPIDO_MS)
-    HAL_GPIO_WritePin(GPIOD, LED_VERDE, GPIO_PIN_SET);
-  else if (ms < UMBRAL_MEDIO_MS)
-    HAL_GPIO_WritePin(GPIOD, LED_NARANJA, GPIO_PIN_SET);
-  else
-    HAL_GPIO_WritePin(GPIOD, LED_ROJO, GPIO_PIN_SET);
+    // Con SYSCLK = 100 MHz y Prescaler = 99 en .ioc, el contador va a 1 MHz
+    uint32_t arr = (1000000 / freq) - 1;
+    __HAL_TIM_SET_AUTORELOAD(&htim2, arr);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, arr / 2); // Duty cycle 50%
+    __HAL_TIM_SET_COUNTER(&htim2, 0);
 }
 /* USER CODE END 0 */
 
@@ -136,112 +101,35 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM2_Init();
- /* USER CODE BEGIN 2 */
-  HAL_TIM_Base_Start(&htim2); /* arranca el timer para HAL_GetTick() */
-GPIO_InitTypeDef g = {0};
-g.Pin  = GPIO_PIN_0;
-g.Mode = GPIO_MODE_IT_RISING_FALLING;
-g.Pull = GPIO_NOPULL;
-HAL_GPIO_Init(GPIOA, &g);
-
-uint32_t t_inicio  = HAL_GetTick();  /* instante de entrada en el estado */
-uint32_t t_espera  = 0;              /* duración de la espera aleatoria  */
-//uint32_t t_led_on  = 0;              /* instante de encendido del LED    */
-uint32_t n_toggles = 0;              /* conmutaciones hechas en FALLO    */
-uint8_t  semilla_ok = 0;             /* ¿ya se ha llamado a srand()?     */
-
-HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
-/* USER CODE END 2 */
+  /* USER CODE BEGIN 2 */
+  // Arranca la señal PWM en el canal 1 del Timer 2 (pin PA0)
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-while (1)
-{
-  uint32_t ahora = HAL_GetTick();
-
-  switch (estado)
+  while (1)
   {
-    case E_REPOSO:
-      if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
-      {
-        t_inicio = ahora;                 /* sigue pulsado: esperar */
-      }
-      else if ((ahora - t_inicio) >= T_ESTABLE_MS)
-      {
-        if (!semilla_ok) { srand(ahora); semilla_ok = 1; }
-        HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
-        flag_boton = 0;                   /* descartar restos */
-        t_espera = T_MIN_MS + (uint32_t)rand() % (T_MAX_MS - T_MIN_MS + 1U);
-        t_inicio = ahora;
-        estado = E_ESPERA;
-      }
-      break;
+    // Test: pitido grave (440 Hz - La)
+    Altavoz_SetTono(440);
+    HAL_Delay(300);
 
-    case E_ESPERA:
-      if (flag_boton)                     /* pulsación anticipada */
-      {
-        flag_boton = 0;
-        n_toggles = 0;
-        t_inicio = ahora;
-        estado = E_FALLO;
-      }
-      else if ((ahora - t_inicio) >= t_espera)
-      {
-        HAL_GPIO_WritePin(GPIOD, LED_AZUL, GPIO_PIN_SET);
-        contador = 0;
-        __HAL_TIM_SET_COUNTER(&htim2, 0); /* reinicia el contador */
-        estado = E_MIDIENDO;
-      }
-      break;
+    // Pitido medio (880 Hz)
+    Altavoz_SetTono(880);
+    HAL_Delay(300);
 
-    case E_MIDIENDO:
-      if (flag_boton)
-      {
-        flag_boton = 0;
-        uint32_t tiempo_us = __HAL_TIM_GET_COUNTER(&htim2);
-        tiempo_ms = tiempo_us / 1000U;
-        mostrar_resultado(tiempo_ms);
-        t_inicio = ahora;
-        estado = E_RESULTADO;
-      }
-      else
-      {
-        contador++;
-      }
-      break;
+    // Pitido agudo (1320 Hz)
+    Altavoz_SetTono(1320);
+    HAL_Delay(300);
 
-    case E_RESULTADO:
-      if ((ahora - t_inicio) >= T_RESULTADO_MS)
-      {
-        t_inicio = ahora;
-        estado = E_REPOSO;
-      }
-      break;
+    // Silencio de 1 segundo antes de repetir
+    Altavoz_SetTono(0);
+    HAL_Delay(1000);
+    /* USER CODE END WHILE */
 
-    case E_FALLO:
-      if ((ahora - t_inicio) >= T_PARPADEO_MS)
-      {
-        HAL_GPIO_TogglePin(GPIOD, LEDS_TODOS);
-        t_inicio = ahora;
-        n_toggles++;
-        if (n_toggles >= N_PARPADEOS)
-        {
-          HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
-          t_inicio = ahora;
-          estado = E_REPOSO;
-        }
-      }
-      break;
-
-    default:
-      estado = E_REPOSO;
-      break;
+    /* USER CODE BEGIN 3 */
   }
-  /* USER CODE END WHILE */
-
-  /* USER CODE BEGIN 3 */
-}
-/* USER CODE END 3 */
+  /* USER CODE END 3 */
 }
 
 /**
