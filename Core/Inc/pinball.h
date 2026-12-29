@@ -10,7 +10,7 @@
 #define PUNTOS_MODO_B 30
 #define PENALIZACION_MODO_B 15
 
-typedef enum {
+typedef enum Estado{
     ESPERA,
     JUGANDO,
     BOLA_PERDIDA,
@@ -32,6 +32,22 @@ typedef enum {
     si el jugador no le da durante ese tiempo, se cambiará a otro led, perdiendo PENALIZACION_MODO_B puntos. 
     */
 }ModoJuego;
+
+typedef enum ModoJuego{
+    MODO_A, 
+    /*
+    modo normal: el jugador tiene que darle a los bumbers para ganar puntos, darle a los bumbers más altos 
+    gana más puntos (PUNTOS_BUMPER_ALTO y PUNTOS_BUMPER_BAJO), la partida dura hasta que el jugador se quede 
+    con 0 vidas, perdiendo 1 cada vez que se le cae la bola entre los flippers
+    */
+
+    MODO_B
+    /*
+    el jugador también tiene MAX_VIDAS vidas. ahora no vale darle a cualquier bumper, se iluminará 1 de los 3 al azar,
+    y le tiene que dar a ese para ganar PUNTOS_MODO_B puntos. el led elegido se iluminará durante TIEMPO_LED_MODO_B y 
+    si el jugador no le da durante ese tiempo, se cambiará a otro led, perdiendo PENALIZACION_MODO_B puntos. 
+    */
+};
 
 typedef struct{
     ModoJuego modo;
