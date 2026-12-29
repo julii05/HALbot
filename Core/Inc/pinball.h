@@ -16,9 +16,9 @@ typedef struct{
     Estado estado_actual;
     int vidas;
     bool flag_sinVidas;
-} FSM;
+} PINBALL;
 
-void fsm_init(FSM *fsm);
-void fsm_update(FSM *fsm, bool start, bool sensor_drain);
+void fsm_init(PINBALL *fsm);
+void fsm_update(PINBALL *fsm, bool start, bool sensor_drain);
 
 #endif
