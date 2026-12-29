@@ -5,7 +5,7 @@
 #define MAX_VIDAS 3
 
 
-enum Estado{
+typedef enum Estado{
     ESPERA,
     JUGANDO,
     BOLA_PERDIDA,
