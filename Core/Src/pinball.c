@@ -2,17 +2,15 @@
 
 static void fsm_salidas(PINBALL *fsm) { //para gestionar que hace cada salida
     switch (fsm->estado_actual) {
-        case ESTADO_ESPERA:
+        case ESPERA:
             fsm->vidas = MAX_VIDAS;
             fsm->flag_sinVidas = false;
             break;
-        case ESTADO_JUGANDO:
+        case JUGANDO:
             break;
-        case ESTADO_BOLA_PERDIDA:
-            fsm->vidas -= 1;
-            if (fsm->vidas == 0) flag_sinVidas = true;
+        case BOLA_PERDIDA:
             break;
-        case ESTADO_GAME_OVER:
+        case GAME_OVER:
             break;
     }
 }
@@ -33,6 +31,8 @@ void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){
 
         case JUGANDO:
             if (sensor_drain && !fsm->flag_sinVidas){
+                fsm->vidas -= 1;
+                if (fsm->vidas == 0) fsm->flag_sinVidas = true;
                 fsm->estado_actual = BOLA_PERDIDA;
             }
             break;
@@ -50,11 +50,11 @@ void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){
             break;
         
         case GAME_OVER:
-            if (start){
-                fsm->estado_actual = ESPERANDO;
+            if (start){ //la señal de start tiene que ser por flanco!!!!
+                fsm->estado_actual = ESPERA;
             }
             break;
     }
 
-    fsm_salidas(*fsm);
+    fsm_salidas(fsm);
 }
