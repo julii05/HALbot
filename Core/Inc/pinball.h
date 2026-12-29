@@ -34,12 +34,20 @@ typedef enum ModoJuego{
 };
 
 typedef struct{
+    ModoJuego modo;
     Estado estado_actual;
     int vidas;
     bool flag_sinVidas;
+    uint16_t puntos; //es un display de 4 digitos
 } PINBALL;
 
 void fsm_init(PINBALL *fsm);
 void fsm_update(PINBALL *fsm, bool start, bool sensor_drain);
 
+
+Estado fsm_get_estado(const PINBALL *fsm);
+ModoJuego fsm_get_modo(const PINBALL *fsm);
+int fsm_get_vidas(const PINBALL *fsm);
+uint32_t fsm_get_puntos(const PINBALL *fsm);
+int fsm_get_led_objetivo(const PINBALL *fsm);
 #endif

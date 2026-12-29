@@ -21,12 +21,13 @@ void fsm_init(PINBALL *fsm){
     fsm->flag_sinVidas = false;
 }
 
-void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){
+void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){ //transiciones entre estados
     switch(fsm->estado_actual){
         case ESPERA:
             if (start && !sensor_drain && !fsm->flag_sinVidas){
                 fsm->estado_actual = JUGANDO;
             }
+
             break;
 
         case JUGANDO:
@@ -57,4 +58,12 @@ void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){
     }
 
     fsm_salidas(fsm);
+}
+
+
+void pinball_set_modo(PINBALL* fsm, ModoJuego modoDeseado){
+    if (fsm->estado_actual == ESPERA){
+        fsm->modo = modoDeseado;
+    }
+    return;
 }

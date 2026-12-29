@@ -49,6 +49,13 @@ typedef enum { E_REPOSO, E_ESPERA, E_MIDIENDO, E_RESULTADO, E_FALLO } estado_t;
 #define UMBRAL_RAPIDO_MS 250U /* < 250 ms -> verde */
 #define UMBRAL_MEDIO_MS 400U /* < 400 ms -> naranja; si no, rojo */
 #define T_DEBOUNCE_MS 50U   /* umbral antirrebotes */
+
+
+//nuestro
+#define PULSADOR_MODO_A GPIO_PIN_9 //GPIOA9
+#define PULSADOR_MODO_B GPIO_PIN_10 //GPIOA10
+
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
