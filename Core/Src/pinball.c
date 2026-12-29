@@ -1,30 +1,29 @@
 #include "pinball.h"
 
-static void fsm_salidas(const Estado actual) {
-    // Salidas de Moore: dependen solo de fsm->actual
-    switch (actual) {
+static void fsm_salidas(PINBALL *fsm) { //para gestionar que hace cada salida
+    switch (fsm->estado_actual) {
         case ESTADO_ESPERA:
-            // Flippers OFF, pantalla "PRESS START"
+            fsm->vidas = MAX_VIDAS;
+            fsm->flag_sinVidas = false;
             break;
         case ESTADO_JUGANDO:
-            // Flippers ON
             break;
         case ESTADO_BOLA_PERDIDA:
-            // Flippers OFF, aviso bola perdida
+            fsm->vidas -= 1;
+            if (fsm->vidas == 0) flag_sinVidas = true;
             break;
         case ESTADO_GAME_OVER:
-            // Flippers OFF, pantalla "GAME OVER"
             break;
     }
 }
 
-void fsm_init(FSM *fsm){
+void fsm_init(PINBALL *fsm){
     fsm->estado_actual = ESPERA;
     fsm->vidas = MAX_VIDAS;
     fsm->flag_sinVidas = false;
 }
 
-void fsm_update(FSM *fsm, bool start, bool sensor_drain){
+void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){
     switch(fsm->estado_actual){
         case ESPERA:
             if (start && !sensor_drain && !fsm->flag_sinVidas){
@@ -57,5 +56,5 @@ void fsm_update(FSM *fsm, bool start, bool sensor_drain){
             break;
     }
 
-    fsm_salidas(fsm->estado_actual);
+    fsm_salidas(*fsm);
 }
