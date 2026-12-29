@@ -27,6 +27,7 @@ void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){ //transiciones ent
             if (start && !sensor_drain && !fsm->flag_sinVidas){
                 fsm->estado_actual = JUGANDO;
             }
+
             break;
 
         case JUGANDO:
