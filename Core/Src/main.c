@@ -48,6 +48,13 @@ typedef enum { E_REPOSO, E_ESPERA, E_MIDIENDO, E_RESULTADO, E_FALLO } estado_t;
 #define UMBRAL_RAPIDO_MS 250U /* < 250 ms -> verde */
 #define UMBRAL_MEDIO_MS 400U /* < 400 ms -> naranja; si no, rojo */
 #define T_DEBOUNCE_MS 50U   /* umbral antirrebotes */
+
+
+//nuestro
+#define PULSADOR_MODO_A GPIO_PIN_9 //GPIOA9
+#define PULSADOR_MODO_B GPIO_PIN_10 //GPIOA10
+
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -136,7 +143,7 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM2_Init();
- /* USER CODE BEGIN 2 */
+  /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start(&htim2); /* arranca el timer para HAL_GetTick() */
 GPIO_InitTypeDef g = {0};
 g.Pin  = GPIO_PIN_0;
@@ -151,7 +158,7 @@ uint32_t n_toggles = 0;              /* conmutaciones hechas en FALLO    */
 uint8_t  semilla_ok = 0;             /* ¿ya se ha llamado a srand()?     */
 
 HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
-/* USER CODE END 2 */
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -237,11 +244,11 @@ while (1)
       estado = E_REPOSO;
       break;
   }
-  /* USER CODE END WHILE */
+    /* USER CODE END WHILE */
 
-  /* USER CODE BEGIN 3 */
+    /* USER CODE BEGIN 3 */
 }
-/* USER CODE END 3 */
+  /* USER CODE END 3 */
 }
 
 /**
