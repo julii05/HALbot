@@ -32,7 +32,7 @@ void boton_isr(boton_t *b, uint16_t pin) {
 }
 
 uint8_t boton_hay_pulsacion(boton_t *b) {
-    uint8_t hay = b->pendiente;
+    uint8_t hay;
     uint32_t primask = __get_PRIMASK(); 
 
     __disable_irq(); // Deshabilita interrupciones para evitar condiciones de carrera
@@ -41,6 +41,10 @@ uint8_t boton_hay_pulsacion(boton_t *b) {
     __set_PRIMASK(primask); // Restaura el estado de interrupciones
     
     return hay;
+}
+
+void boton_descartar(boton_t *b) {
+    b->pendiente = 0;
 }
 
 uint8_t boton_suelto_estable(const boton_t *b, uint32_t t_estable_ms) {
