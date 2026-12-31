@@ -25,6 +25,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdlib.h>
+#include "sensor_contacto.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -70,9 +71,14 @@ volatile uint32_t cont_irq   = 0;   /* todos los flancos (con rebotes)        */
 volatile uint32_t cont_ok    = 0;   /* pulsaciones válidas                    */
 volatile uint32_t t_ultimo   = 0;   /* instante del último flanco aceptado    */
 
+volatile uint16_t flag_sensor = 0;
+
 estado_t estado = E_REPOSO;
 uint32_t contador = 0; /* vueltas del bucle en MIDIENDO */
 uint32_t tiempo_ms = 0; /* tiempo de reacción */
+
+
+Sensor sensor_test;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -144,6 +150,10 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+
+sensorContacto_Init(&sensor_test, GPIOD, PIN_SENSOR_CONTACTO_3);
+
+
   HAL_TIM_Base_Start(&htim2); /* arranca el timer para HAL_GetTick() */
 GPIO_InitTypeDef g = {0};
 g.Pin  = GPIO_PIN_0;
@@ -164,6 +174,17 @@ HAL_GPIO_WritePin(GPIOD, LEDS_TODOS, GPIO_PIN_RESET);
   /* USER CODE BEGIN WHILE */
 while (1)
 {
+
+  flag_sensor = sensorActivado(&sensor_test);
+  if (flag_sensor == 1)
+{
+  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_SET);
+}
+else
+{
+  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_RESET);
+}
+
   uint32_t ahora = HAL_GetTick();
 
   switch (estado)
@@ -171,7 +192,7 @@ while (1)
     case E_REPOSO:
       if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)
       {
-        t_inicio = ahora;                 /* sigue pulsado: esperar */
+        //t_inicio = ahora;                 /* sigue pulsado: esperar */
       }
       else if ((ahora - t_inicio) >= T_ESTABLE_MS)
       {
