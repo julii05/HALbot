@@ -15,10 +15,16 @@ static void fsm_salidas(PINBALL *fsm) { //para gestionar que hace cada salida
     }
 }
 
-void fsm_init(PINBALL *fsm){
+void fsm_reset(PINBALL *fsm) {
     fsm->estado_actual = ESPERA;
     fsm->vidas = MAX_VIDAS;
     fsm->flag_sinVidas = false;
+    fsm->puntos = 0;
+}
+
+void fsm_init(PINBALL *fsm){
+    fsm_reset(fsm);
+    fsm->modo = MODO_A;
 }
 
 void fsm_update(PINBALL *fsm, bool start, bool sensor_drain){ //transiciones entre estados

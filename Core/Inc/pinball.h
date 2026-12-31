@@ -41,6 +41,7 @@ typedef struct{
     uint16_t puntos; //es un display de 4 digitos
 } PINBALL;
 
+void fsm_reset(PINBALL *fsm);
 void fsm_init(PINBALL *fsm);
 void fsm_update(PINBALL *fsm, bool start, bool sensor_drain);
 
