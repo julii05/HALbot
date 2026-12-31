@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "STM32Cube: STM32 Launch ST-LINK GDB Server",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+            {
+                "imageFileName": "${workspaceFolder}/build/Debug/practica1.elf",
+                "imageOffset": "",
+                "symbolFileName": "${workspaceFolder}/build/Debug/practica1.elf",
+                "symbolOffset": ""
+            }
+]
+        }
+    ]
+}

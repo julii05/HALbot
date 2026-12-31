@@ -2,6 +2,7 @@
 #define PINBALL_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #define MAX_VIDAS 3
 #define NUM_BUMPERS 3
 #define TIEMPO_LED_MODO_B 10000U //tiempo que, en el modo b de juego, se va a mantener encendido un led antes de cambiar 
@@ -10,14 +11,14 @@
 #define PUNTOS_MODO_B 30
 #define PENALIZACION_MODO_B 15
 
-typedef enum Estado{
+typedef enum {
     ESPERA,
     JUGANDO,
     BOLA_PERDIDA,
     GAME_OVER
-};
+}Estado;
 
-typedef enum ModoJuego{
+typedef enum {
     MODO_A, 
     /*
     modo normal: el jugador tiene que darle a los bumbers para ganar puntos, darle a los bumbers más altos 
@@ -31,7 +32,7 @@ typedef enum ModoJuego{
     y le tiene que dar a ese para ganar PUNTOS_MODO_B puntos. el led elegido se iluminará durante TIEMPO_LED_MODO_B y 
     si el jugador no le da durante ese tiempo, se cambiará a otro led, perdiendo PENALIZACION_MODO_B puntos. 
     */
-};
+}ModoJuego;
 
 typedef struct{
     ModoJuego modo;

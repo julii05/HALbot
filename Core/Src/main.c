@@ -157,15 +157,16 @@ else
 {
   HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_RESET);
 }
-    if(boton_hay_pulsacion(&b_reset) {
+    if(boton_hay_pulsacion(&b_reset)) {
       fsm_reset(&pinball);
     }
 
     // LLAMADAS A LAS FUNCIONES DE ACTUALIZACIÓN
-    fms_update(&pinball, false, false);
-    debug_leds(fsm_get_estado(&pinball));
+    fsm_update(&pinball, false, false);
+    debug_leds(pinball.estado_actual);
   }
   /* USER CODE END 3 */
+  
 }
 
 /**

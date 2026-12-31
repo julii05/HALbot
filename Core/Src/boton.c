@@ -1,4 +1,5 @@
 #include "boton.h"
+#include "main.h"
 
 void boton_init(boton_t *b, GPIO_TypeDef *puerto, uint16_t pin, GPIO_PinState nivel_activo, uint32_t t_antirrebote_ms) {
     b->puerto = puerto;
