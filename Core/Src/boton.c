@@ -33,10 +33,13 @@ void boton_isr(boton_t *b, uint16_t pin) {
 
 uint8_t boton_hay_pulsacion(boton_t *b) {
     uint8_t hay = b->pendiente;
+    uint32_t primask = __get_PRIMASK(); 
 
-    if (hay) {
-        b->pendiente = 0; // Consume la pulsación pendiente
-    }
+    __disable_irq(); // Deshabilita interrupciones para evitar condiciones de carrera
+    hay = b->pendiente;
+    b->pendiente = 0; // Consume la pulsación pendiente
+    __set_PRIMASK(primask); // Restaura el estado de interrupciones
+    
     return hay;
 }
 
