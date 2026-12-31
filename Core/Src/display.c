@@ -1,17 +1,16 @@
 #include "display.h"
-// Necesario para usar snprintf()
 #include <stdio.h>
 
-// Saca 4 bits (un nibble) por los pines D4, D5, D6 y D7. Para comprobar si el bit 0,1,2,3 son ceros.
+// Saca 4 bits por los pines D4, D5, D6 y D7. Para comprobar si el bit 0,1,2,3 son ceros.
 // Si es 1 SET(Nivel alto), si es 0 RESET(nivel bajo)
 static void display_send_nibble(uint8_t nibble) {
-    // Bit 0 (0001) -> pin D4
+    // Bit 0 (0001)
     HAL_GPIO_WritePin(D4_GPIO_Port, D4_Pin, (nibble & 0x01) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    // Bit 1 (0010) -> pin D5
+    // Bit 1 (0010)
     HAL_GPIO_WritePin(D5_GPIO_Port, D5_Pin, (nibble & 0x02) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    // Bit 2 (0100) -> pin D6
+    // Bit 2 (0100)
     HAL_GPIO_WritePin(D6_GPIO_Port, D6_Pin, (nibble & 0x04) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    // Bit 3 (1000) -> pin D7
+    // Bit 3 (1000)
     HAL_GPIO_WritePin(D7_GPIO_Port, D7_Pin, (nibble & 0x08) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
     // Sube el pin Enable (E) a 1 para avisar al display
@@ -25,7 +24,7 @@ static void display_send_nibble(uint8_t nibble) {
     //Sirve para que el display lea el nibble
 }
 
-// Envía 1 byte completo (8 bits) partido en 2 mitades. rs=0 comando, rs=1 letra
+// Envía 1 byte completo partido en 2 mitades. rs=0 comando, rs=1 letra
 static void display_send_byte(uint8_t data, uint8_t rs) {
     // RS a 0 para comandos, a 1 para escribir letras/números
     //si rs=1->PIN RS nivel alto, si rs=0->PIN RS nivel bajo
@@ -77,7 +76,7 @@ void display_print(const char *str) {
 
 // Funciones con los mensajes del Pinball
 
-// Pantalla 0: ESPERA ('modo' debe ser 'A' o 'B')
+// Pantalla 0: ESPERA (modo 'A' o 'B')
 void display_mostrar_espera(char modo) {
     char linea1[17]; // 16 caracteres + '\0'
     snprintf(linea1, sizeof(linea1), "  PINBALL MODO%c ", modo);
@@ -93,9 +92,9 @@ void display_mostrar_jugando_modoA(int32_t puntos, uint8_t vidas) {
     char linea1[17];
     char linea2[17];
 
-    // %06ld rellena con ceros hasta 6 cifras (ej: 000120)
+    // %06ld rellena con ceros hasta 6 cifras
     snprintf(linea1, sizeof(linea1), "PTS: %06ld  ", (long)puntos);
-    // %u imprime un número entero sin signo (las vidas)
+    // %u imprime un número entero sin signo
     snprintf(linea2, sizeof(linea2), "VIDAS: %u  MODO A", vidas);
 
     display_set_cursor(0, 0);
