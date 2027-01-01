@@ -59,8 +59,9 @@
 /* USER CODE BEGIN PV */
 boton_t b_reset;
 PINBALL pinball;
-volatile uint16_t flag_sensor = 0;
-Sensor sensor_test;
+Sensor sensor1;
+Sensor sensor2;
+Sensor sensor3;
 
 /* USER CODE END PV */
 
@@ -75,8 +76,14 @@ static void debug_leds(Estado e);
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   boton_isr(&b_reset, GPIO_Pin);
-}
+  sensor_isr(&sensor1, GPIO_Pin);
+  sensor_isr(&sensor2, GPIO_Pin);
+  sensor_isr(&sensor3, GPIO_Pin);
 
+  if (GPIO_Pin == PIN_SENSOR_CONTACTO_1) {
+      HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);
+  }
+}
 static void debug_leds(Estado e)
 {
   uint16_t leds = 0;
@@ -134,9 +141,16 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   // LLAMADAS A LAS FUNCIONES DE INICIALIZACIÓN
-  boton_init(&b_reset, GPIOA, GPIO_PIN_0, GPIO_PIN_SET, T_DEBOUNCE_MS);
+  //juego
   fsm_init(&pinball);
-  sensorContacto_Init(&sensor_test, GPIOD, PIN_SENSOR_CONTACTO_3);
+
+  //botones
+  boton_init(&b_reset, GPIOA, GPIO_PIN_0, GPIO_PIN_SET, T_DEBOUNCE_MS);
+
+  //sensores
+  sensorContacto_Init(&sensor1, GPIOD, PIN_SENSOR_CONTACTO_1);
+  sensorContacto_Init(&sensor2, GPIOD, PIN_SENSOR_CONTACTO_2);
+  sensorContacto_Init(&sensor3, GPIOD, PIN_SENSOR_CONTACTO_3);
 
   /* USER CODE END 2 */
 
@@ -148,25 +162,36 @@ while (1)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-      flag_sensor = sensorActivado(&sensor_test);
-  if (flag_sensor == 1)
-{
-  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_SET);
-}
-else
-{
-  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_RESET);
-}
+
     if(boton_hay_pulsacion(&b_reset)) {
       fsm_reset(&pinball);
     }
 
     // LLAMADAS A LAS FUNCIONES DE ACTUALIZACIÓN
     fsm_update(&pinball, false, false);
-    debug_leds(pinball.estado_actual);
+    //debug_leds(pinball.estado_actual);
+
+
+    static uint32_t t_led = 0;
+
+// Verde: golpe aceptado (medio segundo)
+if (sensor_hay_contacto(&sensor1)) {
+    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_SET);
+    t_led = HAL_GetTick();
+}
+if (HAL_GetTick() - t_led >= 500) {
+    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_RESET);
+}
+
+// Rojo: encendido mientras dura el cooldown
+if (sensor1.counter > 0 &&
+    HAL_GetTick() - sensor1.t_ultimo_flanco_ms < TIEMPO_COOLDOWN) {
+    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
+} else {
+    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
+}
   }
   /* USER CODE END 3 */
-  
 }
 
 /**

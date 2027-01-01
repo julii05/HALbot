@@ -22,6 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "sensor_contacto.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -204,6 +205,7 @@ void SysTick_Handler(void)
 void EXTI0_IRQHandler(void)
 {
   /* USER CODE BEGIN EXTI0_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_1);
 
   /* USER CODE END EXTI0_IRQn 0 */
   HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
@@ -212,6 +214,25 @@ void EXTI0_IRQHandler(void)
   /* USER CODE END EXTI0_IRQn 1 */
 }
 
-/* USER CODE BEGIN 1 */
+/**
+  * @brief This function handles EXTI line[9:5] interrupts.
+  */
+void EXTI9_5_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI9_5_IRQn 0 */
 
+  /* USER CODE END EXTI9_5_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_1);
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_2);
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_3);
+  /* USER CODE BEGIN EXTI9_5_IRQn 1 */
+  /*
+  pin E7 -> sensor 1
+  pin E8 -> sensor 2
+  pin E9 -> sensor 3
+  */
+  /* USER CODE END EXTI9_5_IRQn 1 */
+}
+
+/* USER CODE BEGIN 1 */
 /* USER CODE END 1 */
