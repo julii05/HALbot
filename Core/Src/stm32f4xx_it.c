@@ -222,9 +222,15 @@ void EXTI9_5_IRQHandler(void)
   /* USER CODE BEGIN EXTI9_5_IRQn 0 */
 
   /* USER CODE END EXTI9_5_IRQn 0 */
-  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_7);
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_1);
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_2);
+  HAL_GPIO_EXTI_IRQHandler(PIN_SENSOR_CONTACTO_3);
   /* USER CODE BEGIN EXTI9_5_IRQn 1 */
-
+  /*
+  pin E7 -> sensor 1
+  pin E8 -> sensor 2
+  pin E9 -> sensor 3
+  */
   /* USER CODE END EXTI9_5_IRQn 1 */
 }
 

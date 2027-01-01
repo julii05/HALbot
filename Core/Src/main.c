@@ -59,9 +59,13 @@
 /* USER CODE BEGIN PV */
 boton_t b_reset;
 PINBALL pinball;
-Sensor sensor_test;
-volatile uint16_t flag_sensor = 0;
+Sensor sensor1;
+Sensor sensor2;
+Sensor sensor3;
 
+volatile uint16_t flag_sensor1 = 0;
+volatile uint16_t flag_sensor2 = 0;
+volatile uint16_t flag_sensor3 = 0;
 
 /* USER CODE END PV */
 
@@ -77,9 +81,14 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   boton_isr(&b_reset, GPIO_Pin);
   if (GPIO_Pin == PIN_SENSOR_CONTACTO_1){
-      flag_sensor = 1;
+      flag_sensor1 = 1;
   }
-
+  if (GPIO_Pin == PIN_SENSOR_CONTACTO_2){
+      flag_sensor2 = 1;
+  }
+  if (GPIO_Pin == PIN_SENSOR_CONTACTO_3){
+      flag_sensor3 = 1;
+  }
 }
 
 static void debug_leds(Estado e)
@@ -141,7 +150,7 @@ int main(void)
   // LLAMADAS A LAS FUNCIONES DE INICIALIZACIÓN
   boton_init(&b_reset, GPIOA, GPIO_PIN_0, GPIO_PIN_SET, T_DEBOUNCE_MS);
   fsm_init(&pinball);
-  sensorContacto_Init(&sensor_test, GPIOD, PIN_SENSOR_CONTACTO_3);
+  sensorContacto_Init(&sensor1, GPIOD, PIN_SENSOR_CONTACTO_3);
 
   /* USER CODE END 2 */
 
@@ -153,15 +162,7 @@ while (1)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-      flag_sensor = sensorActivado(&sensor_test);
-  if (flag_sensor == 1)
-{
-  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_SET);
-}
-else
-{
-  HAL_GPIO_WritePin(GPIOA, LED_AZUL, GPIO_PIN_RESET);
-}
+
     if(boton_hay_pulsacion(&b_reset)) {
       fsm_reset(&pinball);
     }
@@ -171,7 +172,6 @@ else
     debug_leds(pinball.estado_actual);
   }
   /* USER CODE END 3 */
-  
 }
 
 /**
