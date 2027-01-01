@@ -59,8 +59,9 @@
 /* USER CODE BEGIN PV */
 boton_t b_reset;
 PINBALL pinball;
-volatile uint16_t flag_sensor = 0;
 Sensor sensor_test;
+volatile uint16_t flag_sensor = 0;
+
 
 /* USER CODE END PV */
 
@@ -75,6 +76,10 @@ static void debug_leds(Estado e);
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   boton_isr(&b_reset, GPIO_Pin);
+  if (GPIO_Pin == PIN_SENSOR_CONTACTO_1){
+      flag_sensor = 1;
+  }
+
 }
 
 static void debug_leds(Estado e)

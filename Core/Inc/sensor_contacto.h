@@ -7,7 +7,7 @@
 
 #define PIN_SENSOR_CONTACTO_1 GPIO_PIN_7
 #define PIN_SENSOR_CONTACTO_2 GPIO_PIN_8
-#define PIN_SENSOR_CONTACTO_3 GPIO_PIN_9
+#define PIN_SENSOR_CONTACTO_3 GPIO_PIN_9 //para interrupciones, importante no usar el mismo numero de pin para otras entradas
 
 
 typedef struct {
