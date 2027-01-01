@@ -76,12 +76,7 @@ PD14.Locked=true
 PD14.Signal=GPIO_Output
 PD15.Locked=true
 PD15.Signal=GPIO_Output
-<<<<<<< HEAD
-PD9.GPIOParameters=GPIO_PuPd
-PD9.GPIO_PuPd=GPIO_PULLDOWN
-PD9.Locked=true
-PD9.Signal=GPIO_Input
-=======
+
 PE7.GPIOParameters=GPIO_PuPd
 PE7.GPIO_PuPd=GPIO_PULLDOWN
 PE7.Locked=true
@@ -94,7 +89,7 @@ PE9.GPIOParameters=GPIO_PuPd
 PE9.GPIO_PuPd=GPIO_PULLDOWN
 PE9.Locked=true
 PE9.Signal=GPXTI9
->>>>>>> origin/feat/sensor-de-contacto
+
 PH0\ -\ OSC_IN.Mode=HSE-External-Oscillator
 PH0\ -\ OSC_IN.Signal=RCC_OSC_IN
 PH1\ -\ OSC_OUT.Mode=HSE-External-Oscillator
